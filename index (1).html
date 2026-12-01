@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0ece6;--surface:#fbf9f5;--ink:#1b2b3a;--muted:#6a7380;--line:#ddd5c8;--gold:#b8914a;--navy:#1b2b3a;--on-navy:#f0ece6;--ok:#2f7a55;--bad:#b3392f;--warn:#9a6a1c}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1822;--surface:#172331;--ink:#efe9df;--muted:#9eabb8;--line:#2a3a4b;--gold:#d1ad6b;--navy:#0a1119;--on-navy:#efe9df;--ok:#5ec38d;--bad:#ff8f84;--warn:#f0c070}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Jost,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+header{background:var(--navy);color:var(--on-navy);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid var(--gold)}
+header h1{font-size:26px;letter-spacing:.04em;color:var(--gold)}
+header small{display:block;opacity:.8;font-size:13px}
+#mainNav{display:flex;background:var(--navy);padding:0 12px;overflow-x:auto}
+#mainNav button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--on-navy);opacity:.7;padding:12px 16px;font:500 16px Jost,sans-serif;cursor:pointer}
+#mainNav button[aria-selected="true"]{opacity:1;border-bottom-color:var(--gold)}
+#subNav{display:flex;gap:6px;padding:12px;overflow-x:auto;max-width:900px;margin:0 auto}
+#subNav button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:99px;font:500 15px Jost,sans-serif;cursor:pointer;white-space:nowrap}
+#subNav button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#1b2b3a;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:0 12px 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h3{font-size:22px;margin-bottom:8px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+label{display:block;font-weight:500;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;min-height:46px}
+input:focus,select:focus,button:focus-visible,.btn:focus-within{outline:3px solid var(--gold);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--navy);color:var(--on-navy);font:600 16px Jost,sans-serif;padding:12px 18px;border-radius:8px;cursor:pointer;min-height:46px;text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.gold{background:var(--gold);color:#1b2b3a}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%;margin-top:14px}
+.scanbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400}
+.chk input{width:auto;min-height:0}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.grow{flex:1;min-width:0}
+.qr{flex:0 0 72px;width:72px;height:72px;background:#fff;border-radius:4px;overflow:hidden}
+.meta{color:var(--muted);font-size:14px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;border:1.5px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.empty{color:var(--muted);padding:18px 0;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font:700 30px/1 "Cormorant Garamond",serif}
+.kpi span{font-size:13px;color:var(--muted)}
+.res{display:flex;gap:14px;align-items:center;margin-top:14px;padding:12px;border:1.5px dashed var(--gold);border-radius:10px}
+.res .qr{flex-basis:150px;width:150px;height:150px}
+.m-reader{margin-top:10px;max-width:340px}
+#login{max-width:400px;margin:50px auto;padding:0 14px}
+#login .card{padding:22px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--navy);color:var(--on-navy);padding:12px 18px;border-radius:8px;font-weight:500;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;border:1px solid var(--gold)}
+#toast.show{opacity:1}
+.combo{position:relative}
+.m-list{position:absolute;left:0;right:0;top:100%;z-index:10;background:var(--surface);border:1.5px solid var(--gold);border-radius:8px;max-height:260px;overflow:auto;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.opt{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover,.opt:focus-visible{background:var(--bg)}
+.hbar{display:grid;grid-template-columns:minmax(90px,36%) 1fr;gap:10px;align-items:center;padding:4px 0}
+.hbar .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .tr{display:flex;align-items:center;gap:8px;min-width:0}
+.hbar .fill{height:18px;border-radius:4px;background:var(--gold);flex:0 1 auto;max-width:calc(100% - 44px)}
+.hbar .fill.low{background:var(--bad)}
+.hbar b{font-size:14px;min-width:30px}
+#sigModal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:14px}
+.sigbox{background:var(--surface);border-radius:12px;padding:16px;width:100%;max-width:640px}
+#sigCv{width:100%;height:auto;aspect-ratio:600/240;background:#fff;border:1.5px solid var(--gold);border-radius:8px;touch-action:none;display:block;cursor:crosshair}
+.sigbtns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+.m-sigimg{height:60px;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:8px;display:block}
+.opt.sel{background:var(--bg);box-shadow:inset 4px 0 0 var(--gold)}
+.m-list.fixa{position:static;margin-top:8px;max-height:340px;box-shadow:none}
+.hide{display:none!important}
+#printArea{display:none}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.label{border:1.5px dashed #000;padding:8px;text-align:center;background:#fff;color:#000;break-inside:avoid}
+.label .qr{margin:0 auto;width:110px;height:110px;flex:none}
+.label b{display:block;font:700 17px "Cormorant Garamond",serif}
+.label span{font-size:12px}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="card">
+    <h1 style="color:var(--gold);font-size:34px">Almoxarifado de Obra</h1>
+    <p class="meta">Controle de materiais, ferramentas e equipes.</p>
+    <label for="pin">Seu PIN de acesso</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+    <button class="btn full" id="entrar" type="button">Entrar</button>
+    <p id="lerr" class="bad" style="font-weight:600"></p>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <header><div><h1>Almoxarifado de Obra</h1><small id="quemSou"></small></div><button class="btn alt sm" id="sair" type="button" style="color:var(--on-navy);border-color:var(--on-navy)">Sair</button></header>
+  <div id="mainNav"></div>
+  <div id="subNav"></div>
+  <main id="view"></main>
+</div>
+<div id="sigModal" class="hide" role="dialog" aria-modal="true" aria-label="Assinatura"><div class="sigbox"><h3>Assinatura</h3><p class="meta" id="sigWho"></p><canvas id="sigCv" width="600" height="240"></canvas><div class="sigbtns"><button class="btn alt" id="sigClear" type="button">Limpar</button><button class="btn alt" id="sigCancel" type="button">Cancelar</button><button class="btn gold" id="sigOk" type="button">Confirmar assinatura</button></div></div></div>
+<div id="printArea"></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const e=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const API_URL="https://script.google.com/macros/s/AKfycbz_a_8Im25zcphRFn7w21JZ1Bua7XqaLVGyldoHlfrT6Wg_xg7iVRmyTIrOQrAj-mjZ/exec"; // só é usada quando o arquivo é hospedado fora do Google
+const IN_GAS=typeof google!=="undefined"&&!!google.script&&!!google.script.run;
+const call=(fn,...a)=>IN_GAS?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a)):
+  (API_URL.indexOf("http")!==0?Promise.reject(new Error("Configure a constante API_URL no arquivo.")):
+   fetch(API_URL,{method:"POST",body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(r=>{if(!r.ok)throw new Error(r.erro);return r.data}));
+const SUBS=["EPIS","Ferramentas","Equipamentos","Estrutura","ALVENARIA E VEDAÇÕES","ELÉTRICA","HIDRÁULICAS","INCÊNDIO E PARA RAIO","GÁS, AR CONDICIONADO E EXAUSTÃO","CONTRAPISO E REBOCO","DRYWALL","IMPERMEABILIZAÇÃO","REVESTIMENTOS","PINTURA","ESQUADRIAS","PORTAS","RODAPÉS","LOUÇAS","METAIS","PINGADEIRAS E GRANITOS","MOBILIARIO E DECORAÇÃO","PAISAGISMO","LIMPEZA","OUTROS"];
+const TABS={
+  cad:{l:"Cadastros",t:"Cadastros",s:[["mat","Material"],["fer","Ferramenta"],["fun","Funcionários"],["usu","Usuários"]]},
+  fer:{l:"Ferramentas",t:"Controle de ferramentas",s:[["campo","Em campo"],["ent","Entradas"],["sai","Saídas"]]},
+  est:{l:"Estoque",t:"Controle de estoque",s:[["dash","Dashboard"],["ent","Entradas"],["sai","Saídas"]]}
+};
+let TOKEN="",ME=null,S={items:[],funcs:[],moves:[],usuarios:[]},st={m:"fer",s:"campo"},busy=false,sig="",scanner=null,rdN=0,lastScan={t:"",at:0};
+const isAdmin=()=>ME&&ME.papel==="gestor";
+const subs=()=>TABS[st.m].s.filter(x=>x[0]!=="usu"||isAdmin());
+const fname=id=>{const f=S.funcs.find(x=>String(x.id)===String(id));return f?f.nome:"—"};
+const byCode=c=>S.items.find(i=>String(i.code)===String(c||"").trim().toUpperCase());
+const tipoDe=c=>String(c).startsWith("FER")?"ferramenta":"material";
+const fmt=t=>t?new Date(Number(t)).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—";
+const sorted=(a,k)=>[...a].sort((x,y)=>String(x[k]).localeCompare(String(y[k]),"pt-BR"));
+const opts=(a,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option>${e(x)}</option>`).join("");
+const msg=x=>(x&&x.message?x.message:"Erro de conexão. Tente de novo.").replace(/^Error:\s*/,"");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),3800)}
+
+/* ---------- QR (SVG gerado no navegador, sempre legível) ---------- */
+function qrSvg(text){
+  try{const q=qrcode(0,"M");q.addData(String(text));q.make();const n=q.getModuleCount(),m=3;let d="";
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" style="width:100%;height:100%;display:block"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+  catch(x){return `<div style="padding:6px;font-size:11px;color:#000">${e(text)}</div>`}
+}
+const qrBox=c=>`<div class="qr">${qrSvg(c)}</div>`;
+function printLabels(list){
+  if(!list.length)return toast("Nada para imprimir.");
+  $("#printArea").innerHTML=`<div class="labels">${list.map(x=>`<div class="label">${qrBox(x.c)}<b>${e(x.c)}</b><span>${e(x.n)}</span></div>`).join("")}</div>`;
+  document.body.classList.add("printing");
+  try{window.print()}catch(x){toast("A impressão não está disponível neste navegador.")}
+  setTimeout(()=>document.body.classList.remove("printing"),800);
+}
+
+/* ---------- login ---------- */
+async function entrar(){
+  $("#lerr").textContent="";
+  try{const r=await call("login",$("#pin").value.trim());TOKEN=r.token;await refresh(true);$("#pin").value="";$("#login").classList.add("hide");$("#app").classList.remove("hide");show()}
+  catch(x){TOKEN="";$("#lerr").textContent=msg(x)}
+}
+const expirou=x=>/Sess[ãa]o/.test(msg(x));
+function sair(aviso){stopScan();TOKEN="";ME=null;sig="";$("#pin").value="";$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#lerr").textContent=aviso||""}
+sigInit();
+$("#entrar").onclick=entrar;$("#pin").onkeydown=ev=>{if(ev.key==="Enter")entrar()};
+$("#sair").onclick=()=>sair();
+async function refresh(force){
+  const d=await call("dados",TOKEN);ME=d.usuario;
+  const s2=JSON.stringify([d.items,d.funcs,d.moves,d.usuarios]),ch=s2!==sig;sig=s2;S={items:d.items,funcs:d.funcs,moves:d.moves,usuarios:d.usuarios||[]};
+  $("#quemSou").textContent=ME.nome+" · "+(isAdmin()?"gestor":"almoxarife");
+  if((ch||force)&&!$("#app").classList.contains("hide"))fill();
+}
+setInterval(()=>{if(TOKEN&&!busy&&!document.hidden)refresh().catch(x=>{if(expirou(x))sair("Sua sessão expirou. Entre novamente com o seu PIN.")})},15000);
+async function act(fn,onErr){
+  if(busy)return;busy=true;document.querySelectorAll(".btn").forEach(b=>b.disabled=true);
+  try{const r=await fn();busy=false;await refresh(true);return r}
+  catch(x){if(expirou(x))sair("Sua sessão expirou. Entre novamente com o seu PIN.");else if(onErr)onErr(msg(x));else toast(msg(x))}
+  finally{busy=false;document.querySelectorAll(".btn").forEach(b=>b.disabled=false)}
+}
+
+/* ---------- navegação ---------- */
+$("#mainNav").onclick=ev=>{const b=ev.target.closest("[data-m]");if(!b)return;st={m:b.dataset.m,s:TABS[b.dataset.m].s[0][0]};show()};
+$("#subNav").onclick=ev=>{const b=ev.target.closest("[data-s]");if(!b)return;st.s=b.dataset.s;show()};
+const live=(n,a="")=>`<div data-live="${n}" ${a}></div>`;
+function show(){
+  stopScan();
+  $("#mainNav").innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-m="${k}" aria-selected="${k===st.m}">${t.l}</button>`).join("");
+  $("#subNav").innerHTML=subs().map(([k,l])=>`<button data-s="${k}" aria-selected="${k===st.s}">${l}</button>`).join("");
+  const v=$("#view");v.innerHTML=`<h2 style="font-size:30px;margin:4px 0 12px">${TABS[st.m].t}</h2>`+VIEWS[st.m+"."+st.s]();
+  v.querySelectorAll(".card[data-tipo]:not(.mov)").forEach(bindItemForm);
+  v.querySelectorAll(".mov").forEach(bindMov);
+  const f=v.querySelector(".f-sub");if(f){f.innerHTML=opts(SUBS,"Todas as etapas");f.onchange=()=>fill()}
+  const fb=v.querySelector(".f-add");if(fb)fb.onclick=addFunc;
+  const ub=v.querySelector(".u-add");if(ub)ub.onclick=addUser;
+  fill();
+}
+$("#view").onclick=ev=>{
+  const t=ev.target.closest("[data-pl],[data-print],[data-tg],[data-plf],[data-printf],[data-del]");if(!t)return;
+  const d=t.dataset;
+  if(d.pl){const i=byCode(d.pl);if(i)printLabels([{c:i.code,n:i.nome}])}
+  else if(d.print)printLabels(sorted(S.items.filter(i=>i.tipo===d.print&&(!($(".f-sub")||{}).value||i.etapa===$(".f-sub").value)),"nome").map(i=>({c:i.code,n:i.nome})));
+  else if(d.plf){const f=S.funcs.find(x=>x.id===d.plf);if(f)printLabels([{c:f.id,n:f.nome}])}
+  else if(d.printf)printLabels(S.funcs.filter(f=>f.ativo!==false).map(f=>({c:f.id,n:f.nome})));
+  else if(d.del){if(t.dataset.armed!=="1"){t.dataset.armed="1";const o=t.textContent;t.textContent="Confirmar exclusão";setTimeout(()=>{t.dataset.armed="";t.textContent=o},4000)}
+    else act(()=>call("apagar",TOKEN,d.del,d.id)).then(r=>r&&toast(r))}
+  else if(d.tg)act(()=>call("alternarFunc",TOKEN,d.tg));
+};
+
+/* ---------- telas ---------- */
+const itemForm=tipo=>`<div class="card" data-tipo="${tipo}"><h3>Novo ${tipo==="material"?"material":"ferramenta"}</h3>
+<label>Nome</label><input class="c-nome" placeholder="${tipo==="material"?"Ex.: Cimento CP-II 50 kg":"Ex.: Furadeira de impacto"}">
+<div class="row"><div><label>Etapa</label><select class="c-sub"></select></div><div><label>Local</label><input class="c-local" value="Almoxarifado"></div></div>
+${tipo==="ferramenta"?`<div class="row"><div><label>Código da Ferramenta</label><select class="c-modo"><option value="auto">Aleatório (automático)</option><option value="manual">Digitar código</option></select></div><div class="c-codebox hide"><label>Código (ex.: 0123 vira FER-0123)</label><input class="c-code" maxlength="24" autocomplete="off" placeholder="Digite o código"></div></div>`:""}
+${tipo==="material"?`<div class="row"><div><label>Quantidade em estoque</label><input class="c-qtd" type="number" min="0" value="0" inputmode="numeric"></div><div><label>Estoque mínimo</label><input class="c-min" type="number" min="0" value="0" inputmode="numeric"></div></div>`:""}
+<button class="btn full c-go" type="button">Cadastrar e gerar QR code</button><div class="c-res"></div></div>
+<div class="card"><div class="bar"><h3>${tipo==="material"?"Materiais":"Ferramentas"} cadastrados</h3><button class="btn alt sm" data-print="${tipo}" type="button">Imprimir etiquetas</button></div><select class="f-sub"></select>${live("items",`data-tipo="${tipo}"`)}</div>`;
+const movForm=(tipo,dir)=>`<div class="card mov" data-tipo="${tipo}" data-dir="${dir}" data-sel=""><h3>Registrar ${dir==="saida"?(tipo==="ferramenta"?"retirada":"saída"):(tipo==="ferramenta"?"devolução":"entrada")}</h3>
+${tipo==="material"?`<label>Etapa (filtra a lista de materiais)</label><select class="m-etapa"></select>`:""}
+<label>${tipo==="ferramenta"?"Ferramenta":"Material"}</label>
+<div class="combo"><input class="m-q" placeholder="Toque para ver a lista ou digite parte do nome, ex.: ${tipo==="ferramenta"?"fur":"cim"}" autocomplete="off"><div class="m-list hide"></div></div>
+<div class="scanbtns"><button class="btn gold m-cam" type="button">Ler QR com a câmera</button><label class="btn alt">Foto do QR<input class="m-foto hide" type="file" accept="image/*" capture="environment"></label></div>
+<div class="m-reader"></div><div class="m-found meta" style="margin-top:8px"></div>
+${dir==="saida"?`<label>Funcionário (ou leia o QR do crachá)</label><select class="m-func"></select>`:""}
+${tipo==="material"?`<label>Quantidade</label><input class="m-qtd" type="number" min="1" value="1" inputmode="numeric">`:""}
+${tipo==="ferramenta"&&dir==="entrada"?`<label>Assinatura de quem está devolvendo</label><button class="btn alt m-sig" type="button">Abrir campo de assinatura</button><img class="m-sigimg hide" alt="Assinatura">`:""}
+<label class="chk"><input class="m-auto" type="checkbox" checked> Registrar automaticamente ao ler o QR</label>
+<button class="btn full m-go" type="button">Registrar</button><p class="m-msg" role="status" style="font-weight:600;margin:10px 0 0"></p></div>`;
+const histCard=(tit,tipo,acoes)=>`<div class="card"><h3>${tit}</h3>${live("hist",`data-tipo="${tipo}" data-acoes="${acoes}"`)}</div>`;
+const VIEWS={
+  "cad.mat":()=>itemForm("material"),
+  "cad.fer":()=>itemForm("ferramenta"),
+  "cad.fun":()=>`<div class="card ${isAdmin()?"":"hide"}"><h3>Novo funcionário</h3><div class="row"><div><label>Nome</label><input id="fnome" placeholder="Nome completo"></div><div><label>Matrícula (opcional)</label><input id="fmat"></div></div><label>Função</label><input id="ffun" placeholder="Ex.: Pedreiro, Eletricista"><button class="btn full f-add" type="button">Cadastrar funcionário</button></div>
+    ${isAdmin()?"":`<p class="meta">Só gestores cadastram e desativam funcionários.</p>`}<div class="card"><div class="bar"><h3>Equipe</h3><button class="btn alt sm" data-printf="1" type="button">Imprimir crachás</button></div>${live("funcs")}</div>`,
+  "cad.usu":()=>`<div class="card"><h3>Novo usuário</h3><div class="row"><div><label>Nome</label><input id="unome" placeholder="Nome do usuário"></div><div><label>PIN (6 números)</label><input id="upin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></div></div><label>Papel</label><select id="upapel"><option value="almoxarife">Almoxarife (registra movimentações)</option><option value="gestor">Gestor (cadastra usuários e apaga registros)</option></select><button class="btn full u-add" type="button">Cadastrar usuário</button></div><div class="card"><h3>Usuários com acesso</h3>${live("users")}</div>`,
+  "fer.campo":()=>`<div class="card"><h3>Ferramentas não devolvidas</h3>${live("campo")}</div>`,
+  "fer.ent":()=>movForm("ferramenta","entrada")+histCard("Histórico de entradas (devoluções)","ferramenta","Devolução"),
+  "fer.sai":()=>movForm("ferramenta","saida")+histCard("Histórico de saídas (retiradas)","ferramenta","Retirada"),
+  "est.dash":()=>live("kpis")+`<div class="card"><h3>Estoque baixo</h3>${live("low")}</div><div class="card"><h3>20 materiais com menor estoque</h3><div class="meta" style="margin-bottom:6px">Do menor para o maior. Em vermelho: no estoque mínimo ou abaixo.</div>${live("chart")}</div><div class="card"><h3>Últimos 10 materiais retirados</h3>${live("hist",'data-tipo="material" data-acoes="Saída" data-max="10"')}</div>`,
+  "est.ent":()=>movForm("material","entrada")+histCard("Histórico de entradas","material","Entrada"),
+  "est.sai":()=>movForm("material","saida")+histCard("Histórico de saídas","material","Saída")
+};
+
+/* ---------- listas atualizadas automaticamente ---------- */
+const status=i=>i.tipo==="ferramenta"?(i.com?`<span class="tag warn">Com ${e(fname(i.com))}</span>`:`<span class="tag ok">Disponível</span>`):(Number(i.qtd)<=Number(i.minimo||0)?`<span class="tag bad">Estoque baixo: ${e(i.qtd)}</span>`:`<span class="tag ok">${e(i.qtd)} em estoque</span>`);
+const LIVE={
+  items(el){const fs=($(".f-sub")||{}).value||"",a=sorted(S.items.filter(i=>i.tipo===el.dataset.tipo&&(!fs||i.etapa===fs)),"nome");
+    el.innerHTML=a.length?a.map(i=>`<div class="item">${qrBox(i.code)}<div class="grow"><b>${e(i.nome)}</b> <span class="meta">${e(i.code)}</span><div class="meta">${e(i.etapa||"Sem etapa")} · ${e(i.local)}${i.tipo==="material"?" · mínimo "+e(i.minimo):""}</div>${status(i)}</div><button class="btn alt sm" data-pl="${e(i.code)}" type="button">Etiqueta</button>${isAdmin()?`<button class="btn alt sm" data-del="item" data-id="${e(i.code)}" type="button">Apagar</button>`:""}</div>`).join(""):`<div class="empty">Nenhum item cadastrado${fs?" nesta etapa":""}.</div>`},
+  funcs(el){const a=sorted(S.funcs,"nome");
+    el.innerHTML=a.length?a.map(f=>`<div class="item">${qrBox(f.id)}<div class="grow"><b>${e(f.nome)}</b> ${f.ativo===false?`<span class="tag">Inativo</span>`:""}<div class="meta">${e(f.funcao||"Sem função")}${f.matricula?" · matrícula "+e(f.matricula):""} · ${e(f.id)}</div></div><button class="btn alt sm" data-plf="${e(f.id)}" type="button">Crachá</button>${isAdmin()?`<button class="btn alt sm" data-tg="${e(f.id)}" type="button">${f.ativo===false?"Reativar":"Desativar"}</button><button class="btn alt sm" data-del="func" data-id="${e(f.id)}" type="button">Apagar</button>`:""}</div>`).join(""):`<div class="empty">Nenhum funcionário cadastrado.</div>`},
+  campo(el){const a=S.items.filter(i=>i.tipo==="ferramenta"&&i.com).sort((x,y)=>Number(x.retiradoEm||0)-Number(y.retiradoEm||0));
+    el.innerHTML=a.length?a.map(i=>`<div class="item"><div class="grow"><b>${e(i.nome)}</b> <span class="meta">${e(i.etapa||"")}</span><div><span class="tag warn">Com ${e(fname(i.com))}</span></div><div class="meta">Retirada em ${fmt(i.retiradoEm)} · Entregue por ${e(i.entreguePor||"—")}</div></div></div>`).join(""):`<div class="empty">Todas as ferramentas estão no almoxarifado.</div>`},
+  hist(el){const ac=el.dataset.acoes.split(","),mx=Number(el.dataset.max||100);
+    const a=S.moves.filter(m=>tipoDe(m.code)===el.dataset.tipo&&ac.includes(m.acao)).slice(0,mx);
+    el.innerHTML=a.length?a.map(m=>`<div class="item"><div class="grow"><b>${e(m.nome)}</b> <span class="meta">${Number(m.qtd)>1?"qtd "+e(m.qtd):""}</span><div class="meta">${e(m.acao)}${m.funcionario?" · "+e(m.funcionario):""} · ${fmt(m.t)}${m.por?" · registrado por "+e(m.por):""}</div></div></div>`).join(""):`<div class="empty">Nenhum registro ainda.</div>`},
+  low(el){const a=S.items.filter(i=>i.tipo==="material"&&Number(i.qtd)<=Number(i.minimo||0)).sort((x,y)=>(x.qtd-x.minimo)-(y.qtd-y.minimo));
+    el.innerHTML=a.length?a.map(i=>`<div class="item"><div class="grow"><b>${e(i.nome)}</b> <span class="meta">${e(i.etapa||"")}</span></div><span class="tag bad">${e(i.qtd)} / mín. ${e(i.minimo)}</span></div>`).join(""):`<div class="empty">Nenhum material com estoque baixo.</div>`},
+  users(el){const a=S.usuarios||[];el.innerHTML=a.length?a.map(u=>`<div class="item"><div class="grow"><b>${e(u.nome)}</b> <span class="tag">${e(u.papel)}</span></div>${u.nome===ME.nome?`<span class="meta">você</span>`:`<button class="btn alt sm" data-del="user" data-id="${e(u.nome)}" type="button">Apagar</button>`}</div>`).join(""):`<div class="empty">Nenhum usuário.</div>`},
+  chart(el){const a=S.items.filter(i=>i.tipo==="material").map(i=>({i,q:Number(i.qtd)||0}))
+      .sort((x,y)=>x.q-y.q||String(x.i.nome).localeCompare(String(y.i.nome),"pt-BR")).slice(0,20);
+    const mx=Math.max(1,...a.map(x=>x.q));
+    el.innerHTML=a.length?a.map(({i,q})=>`<div class="hbar" title="${e(i.nome)}"><div class="nm">${e(i.nome)}</div><div class="tr"><div class="fill${q<=Number(i.minimo||0)?" low":""}" style="width:${Math.max(1,Math.round(q/mx*100))}%"></div><b>${e(q)}</b></div></div>`).join(""):`<div class="empty">Nenhum material cadastrado.</div>`},
+  kpis(el){const mat=S.items.filter(i=>i.tipo==="material"),low=mat.filter(i=>Number(i.qtd)<=Number(i.minimo||0)).length;
+    el.innerHTML=`<div class="kpis"><div class="kpi"><b>${mat.length}</b><span>materiais</span></div><div class="kpi"><b class="${low?"bad":""}">${low}</b><span>estoque baixo</span></div><div class="kpi"><b>${S.items.filter(i=>i.tipo==="ferramenta"&&i.com).length}</b><span>ferramentas em campo</span></div></div>`}
+};
+function fill(){
+  document.querySelectorAll("[data-live]").forEach(el=>LIVE[el.dataset.live](el));
+  document.querySelectorAll(".mov").forEach(syncMov);
+}
+
+/* ---------- cadastro de item e funcionário ---------- */
+function bindItemForm(c){
+  const tipo=c.dataset.tipo,q=s=>c.querySelector(s);
+  if(!q(".c-sub"))return;
+  if(tipo==="ferramenta"){q(".c-sub").innerHTML=`<option value="Ferramentas" selected>Ferramentas</option>`;q(".c-sub").value="Ferramentas";
+    q(".c-modo").onchange=()=>{const m=q(".c-modo").value==="manual";q(".c-codebox").classList.toggle("hide",!m);if(m)q(".c-code").focus()}}
+  else q(".c-sub").innerHTML=opts(SUBS,"Selecione…");
+  q(".c-go").onclick=async()=>{
+    const nome=q(".c-nome").value.trim(),sub=tipo==="ferramenta"?"Ferramentas":q(".c-sub").value;
+    const codigo=tipo==="ferramenta"&&q(".c-modo").value==="manual"?q(".c-code").value.trim():"";
+    if(!nome)return toast("Informe o nome.");if(!sub)return toast("Selecione a etapa.");
+    if(tipo==="ferramenta"&&q(".c-modo").value==="manual"&&!codigo)return toast("Digite o código da ferramenta ou escolha Aleatório.");
+    const r=await act(()=>call("addItem",TOKEN,{nome,tipo,etapa:sub,codigo,local:q(".c-local").value,qtd:q(".c-qtd")?q(".c-qtd").value:0,minimo:q(".c-min")?q(".c-min").value:0}));
+    if(r){q(".c-nome").value="";if(q(".c-code"))q(".c-code").value="";q(".c-res").innerHTML=`<div class="res">${qrBox(r)}<div><b>Cadastrado!</b><br>Código <b>${e(r)}</b><br><span class="meta">${e(nome)}</span><div class="meta" style="margin:6px 0">Este QR já é válido para leitura.</div><button class="btn gold sm" data-pl="${e(r)}" type="button">Imprimir etiqueta</button></div></div>`}
+  };
+}
+async function addUser(){
+  const nome=$("#unome").value.trim(),pin=$("#upin").value.trim();
+  if(!nome)return toast("Informe o nome do usuário.");if(!/^\d{6}$/.test(pin))return toast("O PIN precisa ter 6 números.");
+  const r=await act(()=>call("addUsuario",TOKEN,{nome,pin,papel:$("#upapel").value}));
+  if(r){$("#unome").value="";$("#upin").value="";toast("Usuário cadastrado: "+nome)}
+}
+async function addFunc(){
+  const nome=$("#fnome").value.trim();if(!nome)return toast("Informe o nome.");
+  const r=await act(()=>call("addFunc",TOKEN,{nome,matricula:$("#fmat").value,funcao:$("#ffun").value}));
+  if(r){["#fnome","#fmat","#ffun"].forEach(s=>$(s).value="");toast("Funcionário cadastrado: "+r)}
+}
+
+/* ---------- entradas e saídas (seleção ou QR) ---------- */
+const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const rotulo=t=>t==="ferramenta"?"Ferramenta":"Material";
+const eligible=(f,i)=>i.tipo===f.dataset.tipo&&(i.tipo==="material"||(f.dataset.dir==="saida"?!i.com:!!i.com));
+function suggest(f){
+  const q=s=>f.querySelector(s),l=q(".m-list"),sel=byCode(f.dataset.sel);
+  // Com um item já escolhido, clicar no campo mostra a lista completa de novo.
+  const txt=sel&&norm(sel.nome)===norm(q(".m-q").value)?"":norm(q(".m-q").value),toks=txt.split(/\s+/).filter(Boolean);
+  const et=q(".m-etapa")?q(".m-etapa").value:"";
+  const pool=S.items.filter(i=>i.tipo===f.dataset.tipo&&(!et||i.etapa===et)),nm=i=>norm(i.nome+" "+i.code);
+  const a=pool.filter(i=>toks.every(t=>nm(i).includes(t)))
+    .sort((x,y)=>(eligible(f,y)?1:0)-(eligible(f,x)?1:0)||(norm(x.nome).startsWith(txt)?0:1)-(norm(y.nome).startsWith(txt)?0:1)||String(x.nome).localeCompare(String(y.nome),"pt-BR"));
+  l.innerHTML=a.length?a.map(i=>{const ok=eligible(f,i);return `<button type="button" class="opt${sel&&sel.code===i.code?" sel":""}" data-c="${e(i.code)}"${ok?"":' style="opacity:.55"'}><b>${e(i.nome)}</b> <span class="meta">${e(i.code)}</span><div class="meta">${i.tipo==="material"?e(i.qtd)+" em estoque":(i.com?"Com "+e(fname(i.com))+(f.dataset.dir==="saida"?" (indisponível)":""):(f.dataset.dir==="entrada"?"No almoxarifado (já devolvida)":"Disponível"))}</div></button>`}).join(""):`<div class="empty" style="padding:10px">${pool.length?"Nenhum "+rotulo(f.dataset.tipo).toLowerCase()+" com esse nome.":(et?"Nenhum material cadastrado nesta etapa.":"Nenhum "+rotulo(f.dataset.tipo).toLowerCase()+" cadastrado.")} <span class="meta">(itens carregados: ${S.items.length})</span></div>`;
+  l.classList.remove("hide");
+}
+function pick(f,code){const i=byCode(code);if(!i)return;
+  if(!eligible(f,i)){hideList(f.querySelector(".m-list"));return toast(f.dataset.dir==="saida"?i.nome+" já está com "+fname(i.com)+". Registre a devolução primeiro.":i.nome+" já está no almoxarifado.")}
+  if(f.dataset.sel!==i.code)resetSig(f);
+  const se=f.querySelector(".m-etapa");if(se&&se.value&&se.value!==i.etapa)se.value=i.etapa||"";
+  f.dataset.sel=i.code;f.querySelector(".m-q").value=i.nome;hideList(f.querySelector(".m-list"));syncMov(f)}
+function hideList(l){l.classList.add("hide")}
+function clearSel(f){f.dataset.sel="";f.querySelector(".m-q").value="";resetSig(f)}
+/* ---------- assinatura de quem devolve ---------- */
+function resetSig(f){f._sig="";const im=f.querySelector(".m-sigimg");if(im){im.classList.add("hide");im.removeAttribute("src")}const b=f.querySelector(".m-sig");if(b)b.textContent="Abrir campo de assinatura"}
+const SG={cv:null,cx:null,on:false,has:false,f:null};
+function sigPos(ev){const r=SG.cv.getBoundingClientRect();return[(ev.clientX-r.left)*SG.cv.width/r.width,(ev.clientY-r.top)*SG.cv.height/r.height]}
+function sigClear(){SG.cx.fillStyle="#fff";SG.cx.fillRect(0,0,SG.cv.width,SG.cv.height);SG.has=false}
+function sigOpen(f){
+  const i=byCode(f.dataset.sel);if(!i)return say(f,"Escolha primeiro a ferramenta que está sendo devolvida.",false);
+  SG.f=f;$("#sigWho").textContent="Devolvido por: "+fname(i.com)+" · "+i.nome;$("#sigModal").classList.remove("hide");
+  SG.cv=$("#sigCv");SG.cx=SG.cv.getContext("2d");SG.cx.lineWidth=4;SG.cx.lineCap="round";SG.cx.lineJoin="round";SG.cx.strokeStyle="#000";sigClear();
+}
+function sigClose(){$("#sigModal").classList.add("hide");SG.f=null}
+function sigInit(){
+  const cv=$("#sigCv");
+  cv.onpointerdown=ev=>{ev.preventDefault();cv.setPointerCapture(ev.pointerId);SG.on=true;const[x,y]=sigPos(ev);SG.cx.beginPath();SG.cx.moveTo(x,y);SG.cx.lineTo(x+.1,y+.1);SG.cx.stroke();SG.has=true};
+  cv.onpointermove=ev=>{if(!SG.on)return;ev.preventDefault();const[x,y]=sigPos(ev);SG.cx.lineTo(x,y);SG.cx.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>{SG.on=false};
+  $("#sigClear").onclick=sigClear;$("#sigCancel").onclick=sigClose;
+  $("#sigOk").onclick=()=>{
+    if(!SG.has)return toast("Peça para assinar no quadro branco.");
+    const o=document.createElement("canvas");o.width=300;o.height=120;const c=o.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,300,120);c.drawImage(SG.cv,0,0,300,120);
+    const f=SG.f;f._sig=o.toDataURL("image/jpeg",.6);
+    const im=f.querySelector(".m-sigimg");im.src=f._sig;im.classList.remove("hide");f.querySelector(".m-sig").textContent="Refazer assinatura";
+    sigClose();
+  };
+}
+function syncMov(f){
+  const q=s=>f.querySelector(s),sf=q(".m-func"),kf=sf?sf.value:"";
+  if(sf){sf.innerHTML=`<option value="">Selecione…</option>`+sorted(S.funcs.filter(x=>x.ativo!==false),"nome").map(x=>`<option value="${e(x.id)}">${e(x.nome)}${x.funcao?" · "+e(x.funcao):""}</option>`).join("");sf.value=kf}
+  const i=byCode(f.dataset.sel);if(f.dataset.sel&&!i)clearSel(f);
+  q(".m-found").innerHTML=i?`<b>${e(i.nome)}</b> · ${status(i)}`:"";
+  if(!q(".m-list").classList.contains("hide"))suggest(f);
+}
+function bindMov(f){
+  const q=s=>f.querySelector(s);
+  if(q(".m-etapa")){q(".m-etapa").innerHTML=opts(SUBS,"Todas as etapas");
+    q(".m-etapa").onchange=()=>{const i=byCode(f.dataset.sel),et=q(".m-etapa").value;if(i&&et&&i.etapa!==et)clearSel(f);syncMov(f);suggest(f)}}
+  if(q(".m-sig"))q(".m-sig").onclick=()=>sigOpen(f);
+  q(".m-q").oninput=()=>{f.dataset.sel="";resetSig(f);q(".m-found").innerHTML="";suggest(f)};
+  q(".m-q").onfocus=()=>suggest(f);
+  q(".m-q").onclick=()=>suggest(f);
+  q(".m-q").onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();const b=q(".m-list [data-c]");if(b)pick(f,b.dataset.c)}else if(ev.key==="Escape")hideList(q(".m-list"))};
+  q(".m-list").onclick=ev=>{const b=ev.target.closest("[data-c]");if(b)pick(f,b.dataset.c)};
+  q(".m-go").onclick=()=>submit(f);
+  q(".m-cam").onclick=()=>startScan(f);
+  q(".m-foto").onchange=async ev=>{const file=ev.target.files[0];ev.target.value="";if(!file)return;
+    try{onCode(f,await decodeFile(file))}catch(x){toast("Não consegui ler o QR da foto. Chegue mais perto e deixe o QR centralizado.")}};
+}
+document.addEventListener("click",ev=>{if(!ev.target.closest(".combo"))document.querySelectorAll(".m-list").forEach(hideList)});
+async function decodeFile(file){
+  if("BarcodeDetector" in window){try{const r=await new BarcodeDetector({formats:["qr_code"]}).detect(await createImageBitmap(file));if(r.length)return r[0].rawValue}catch(x){}}
+  const h=new Html5Qrcode("rd-file");return await h.scanFile(file,false);
+}
+function onCode(f,txt){
+  txt=String(txt||"").trim().toUpperCase();if(!txt)return;
+  if(lastScan.t===txt&&Date.now()-lastScan.at<3000)return;lastScan={t:txt,at:Date.now()};
+  const q=s=>f.querySelector(s),fn=S.funcs.find(x=>x.id===txt);
+  if(txt.startsWith("FUN-")){if(!fn)return toast("Crachá não cadastrado.");const sf=q(".m-func");if(!sf)return toast("Funcionário não é necessário nesta tela.");sf.value=fn.id;toast("Funcionário: "+fn.nome)}
+  else{const i=byCode(txt);if(!i)return toast("QR não reconhecido.");if(i.tipo!==f.dataset.tipo)return toast("Este QR é de "+(i.tipo==="ferramenta"?"uma ferramenta":"um material")+". Use a tela correspondente.");pick(f,i.code)}
+  if(q(".m-auto").checked&&ready(f))submit(f);else if(f.dataset.sel)toast("QR lido. Confira os dados e toque em Registrar.");
+}
+const needsSig=f=>f.dataset.tipo==="ferramenta"&&f.dataset.dir==="entrada";
+function ready(f){const sf=f.querySelector(".m-func");return !!byCode(f.dataset.sel)&&(!sf||!!sf.value)&&(!needsSig(f)||!!f._sig)}
+function say(f,t,ok){const m=f.querySelector(".m-msg");if(m){m.textContent=t;m.className="m-msg "+(ok?"ok":"bad")}toast(t)}
+async function submit(f){
+  const q=s=>f.querySelector(s);let i=byCode(f.dataset.sel);
+  if(!i){ // o texto digitado coincide exatamente com um único item? usa esse
+    const t=norm(q(".m-q").value).trim();
+    const c=t?S.items.filter(x=>x.tipo===f.dataset.tipo&&(norm(x.nome)===t||norm(x.code)===t)&&eligible(f,x)):[];
+    if(c.length===1){i=c[0];f.dataset.sel=i.code}
+  }
+  if(!i)return say(f,"Escolha o "+rotulo(f.dataset.tipo).toLowerCase()+" na lista ou leia o QR.",false);
+  const saida=f.dataset.dir==="saida",funcId=q(".m-func")?q(".m-func").value:"";
+  if(saida&&!funcId)return say(f,"Selecione o funcionário ou leia o crachá.",false);
+  if(needsSig(f)&&!f._sig)return say(f,"Colha a assinatura de quem está devolvendo.",false);
+  q(".m-msg").textContent="Registrando…";q(".m-msg").className="m-msg meta";
+  const r=await act(()=>call("mover",TOKEN,{code:i.code,saida,funcId,qtd:q(".m-qtd")?q(".m-qtd").value:1,assinatura:f._sig||""}),x=>say(f,x,false));
+  if(r){say(f,r,true);clearSel(f);if(q(".m-qtd"))q(".m-qtd").value=1;syncMov(f)}
+}
+async function stopScan(){if(scanner){try{await scanner.stop()}catch(x){}scanner=null}document.querySelectorAll(".m-reader").forEach(r=>r.innerHTML="");document.querySelectorAll(".m-cam").forEach(b=>b.textContent="Ler QR com a câmera")}
+async function startScan(f){
+  if(scanner)return stopScan();
+  const rd=f.querySelector(".m-reader");rd.id="rd"+(++rdN);
+  try{scanner=new Html5Qrcode(rd.id);f.querySelector(".m-cam").textContent="Parar câmera";
+    await scanner.start({facingMode:"environment"},{fps:10,qrbox:220},async t=>{await stopScan();onCode(f,t)})}
+  catch(x){await stopScan();toast(IN_GAS?"O Google bloqueia a câmera ao vivo dentro do Apps Script. Use “Foto do QR” ou abra a versão hospedada.":"Não consegui abrir a câmera ("+((x&&(x.name||x.message))||x)+"). Permita o acesso à câmera nas configurações do navegador.")}
+}
+</script>
+<div id="rd-file" class="hide"></div>
+</body>
+</html>
